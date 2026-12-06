@@ -61,4 +61,12 @@ public class CustomerController {
         customerService.deleteCustomer(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/statistics")
+    @Operation(summary = "Get customer statistics")
+    public Map<String, Object> getStatistics() {
+        Map<String, Object> statistics = new HashMap<>();
+        statistics.put("totalCustomers", customerService.getAllCustomers(null).size());
+        statistics.put("contributorStudentId", 72346);
+        return statistics;
+    }
 }

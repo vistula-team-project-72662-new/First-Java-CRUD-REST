@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer List</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; }
+        h1 { margin-bottom: 8px; }
+        .note { color: #555; margin-bottom: 24px; }
+        form, .search { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+        input { padding: 9px; }
+        button { padding: 9px 14px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        .message { min-height: 20px; color: #a33; }
+    </style>
+</head>
+<body>
+<h1>Customers</h1>
+<p class="note">Data is stored in memory and is cleared when the application stops.</p>
+
+<form id="customer-form">
+    <input id="firstName" placeholder="First name" required>
+    <input id="lastName" placeholder="Last name" required>
+    <input id="email" type="email" placeholder="Email" required>
+    <button type="submit" id="save-button">Add customer</button>
+    <button type="button" id="cancel-button" hidden>Cancel</button>
+</form>
+
+<div class="search">
+    <input id="search-name" placeholder="Search by name">
+    <button id="search-button" type="button">Search</button>
+    <button id="show-all-button" type="button">Show all</button>
+</div>
+
+<p class="message" id="message"></p>
+<table>
+    <thead>
+    <tr><th>ID</th><th>First name</th><th>Last name</th><th>Email</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="customer-list"></tbody>
+</table>
+
+<p><a href="/swagger-ui/index.html">Open Swagger UI</a></p>
+
+<script>
+    const form = document.getElementById("customer-form");
+    const customerList = document.getElementById("customer-list");
+    const message = document.getElementById("message");
+    const saveButton = document.getElementById("save-button");
+    const cancelButton = document.getElementById("cancel-button");
+    let editingId = null;
+
+    async function loadCustomers(name) {
+        let url = "/api/customers";
+        if (name) {
+            url += "?name=" + encodeURIComponent(name);
+        }
+
+        const response = await fetch(url);
+        const customers = await response.json();
+        customerList.replaceChildren();
+
+        for (const customer of customers) {
+            const row = document.createElement("tr");
+            addCell(row, customer.id);
+            addCell(row, customer.firstName);
+            addCell(row, customer.lastName);
+            addCell(row, customer.email);
+
+            const actions = document.createElement("td");
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = function () { editCustomer(customer); };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = function () { deleteCustomer(customer.id); };
+
+            actions.append(editButton, deleteButton);
+            row.appendChild(actions);
+            customerList.appendChild(row);
+        }
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+    }
+
+    form.onsubmit = async function (event) {
+        event.preventDefault();
+        const customer = {
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            email: document.getElementById("email").value
+        };
+        const url = editingId === null ? "/api/customers" : "/api/customers/" + editingId;
+        const method = editingId === null ? "POST" : "PUT";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(customer)
+        });
+
+        if (!response.ok) {
+            message.textContent = "Could not save the customer. Please check the entered data.";
+            return;
+        }
+
+        resetForm();
+        message.textContent = "";
+        await loadCustomers();
+    };
+
+    function editCustomer(customer) {
+        editingId = customer.id;
+        document.getElementById("firstName").value = customer.firstName;
+        document.getElementById("lastName").value = customer.lastName;
+        document.getElementById("email").value = customer.email;
+        saveButton.textContent = "Save changes";
+        cancelButton.hidden = false;
+    }
+
+    async function deleteCustomer(id) {
+        const response = await fetch("/api/customers/" + id, { method: "DELETE" });
+        if (response.ok) {
+            await loadCustomers();
+        }
+    }
+
+    function resetForm() {
+        editingId = null;
+        form.reset();
+        saveButton.textContent = "Add customer";
+        cancelButton.hidden = true;
+    }
+
+    cancelButton.onclick = resetForm;
+    document.getElementById("search-button").onclick = function () {
+        loadCustomers(document.getElementById("search-name").value);
+    };
+    document.getElementById("show-all-button").onclick = function () {
+        document.getElementById("search-name").value = "";
+        loadCustomers();
+    };
+
+    loadCustomers();
+</script>
+</body>
+</html>

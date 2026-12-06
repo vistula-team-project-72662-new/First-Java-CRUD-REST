@@ -78,4 +78,4 @@ The `/api/info` endpoint is public and does not require authentication. It retur
 
 ## Merged Pull Requests
 
-To be Added
+https://github.com/vistula-team-project-72662-new/First-Java-CRUD-REST/pull/1

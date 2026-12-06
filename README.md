@@ -2,6 +2,8 @@
 
 Simple Java and Spring Boot application for managing customers. Data is stored in an in-memory list. The list resets when the application stops.
 
+Student ID: `72662` (Vistula University).
+
 ## Running the application
 
 Java 17 or newer and Maven 3.6.3 or newer are required.
@@ -42,6 +44,38 @@ Send JSON like this to create or update a customer:
 }
 ```
 
+## Example cURL requests
+
+Get all customers:
+
+```powershell
+curl.exe http://localhost:8080/api/customers
+```
+
+Filter customers by name:
+
+```powershell
+curl.exe "http://localhost:8080/api/customers?name=John"
+```
+
+Create a customer:
+
+```powershell
+curl.exe -i -X POST -H "Content-Type: application/json" --data-raw '{"firstName":"John","lastName":"Smith","email":"john.smith@example.com"}' http://localhost:8080/api/customers
+```
+
+Get the application and student information:
+
+```powershell
+curl.exe http://localhost:8080/api/info
+```
+
+See [cURL requests, responses, and screenshots](doc/curl-test-results.md) for the full CRUD test record.
+
 If a customer is not found, the API returns `404 Not Found`. Empty names and an invalid email return `400 Bad Request`.
 
 The `/api/info` endpoint is public and does not require authentication. It returns `studentId`, `applicationName`, and `version`.
+
+## Merged Pull Requests
+
+To be Added
